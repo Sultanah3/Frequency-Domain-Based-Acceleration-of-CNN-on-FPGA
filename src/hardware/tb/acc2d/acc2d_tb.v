@@ -6,9 +6,9 @@
 // slave with random wait states, and writes the output image to
 // acc2d_out.hex. The data are checked in MATLAB ("Show output image" in
 // AcceleratationCore); this bench checks the protocol.
-// acc2d_in.hex holds one pass (Cout = COUT_PASS filters). With COUT larger
-// than COUT_PASS the same stream is played once per pass, so filter
-// m + COUT_PASS must equal filter m apart from the bias.
+// acc2d_in.hex holds one pass (COUT_PASS filters). With COUT larger than
+// COUT_PASS the same stream is played once per pass.
+// Run from Quartus: Tools > Run Simulation Tool > RTL Simulation.
 module acc2d_tb;
 
   localparam B = 64, K = 11, H = 227, COUT = 4, COUT_PASS = 2;  // COUT_PASS = Cout in the model workspace
@@ -17,19 +17,20 @@ module acc2d_tb;
   localparam NSTIM = NT * NT * COUT_PASS * NC * NC;  // samples in one pass
   localparam NPIX = COUT * HO * HO;  // output words
   localparam PERIOD = 17792;  // ifft2d: cycles between block starts
-  localparam LAT_UP = 8935;  // block start at cmac2d to first ifft2d sample (gen_acc_vectors)
+  localparam LAT_UP = 8935;  // block start at cmac2d to first ifft2d sample
   localparam OUT_BASE = 32'h0200_0000;
-  // Questa runs in simulation/ at the repo root (EDA output directory
-  // ../simulation), one level down like quartus/, so this path and the IP
-  // MIF paths (../resources/...) work from both tools
+  // Questa runs in simulation/ at the repo root, one level down like
+  // quartus/, so this path and the IP MIF paths (../resources/...) work
   localparam DIR = "../src/hardware/sim/";
 
+  // Clock and reset
   reg clk = 0, reset = 1;
   integer cyc = 0, seed = 1;
   always #5 clk = ~clk;
   always @(posedge clk) cyc <= cyc + 1;
   initial #50 reset = 0;
 
+  // DUT
   reg  signed [24:0] data_in;
   reg                valid_in = 0;
   wire               ready_out, img_done;
@@ -71,7 +72,7 @@ module acc2d_tb;
     $readmemh({DIR, "acc2d_in.hex"}, stim);
     if (stim[0] === 25'bx) begin
       $display("ERROR: %0sacc2d_in.hex not found", DIR);
-      $finish;
+      $stop;
     end
   end
 
@@ -133,10 +134,12 @@ module acc2d_tb;
   assign avm_readdatavalid = rd_valid[3];
   assign avm_readdata      = rd_pipe[3];
 
-  // Protocol checks
-  integer errors = 0, done = 0, done_cyc = 0, after_done = 0, writes = 0, reads = 0, max_used = 0;
-  reg held = 0, held_rd, held_wr;
-  reg [31:0] held_addr, held_data;
+  // Protocol checks. A request held during waitrequest must not change;
+  // write data only counts on writes.
+  integer errors = 0, done = 0, done_cyc = 0, after_done = 0, net_wr = 0, max_used = 0;
+  reg         held = 0;
+  reg  [65:0] held_req;
+  wire [65:0] cur_req = {avm_read, avm_write, avm_address, avm_write ? avm_writedata : 32'd0};
 
   task fail(input [8*40-1:0] msg);
     begin
@@ -147,10 +150,8 @@ module acc2d_tb;
 
   always @(posedge clk)
     if (!reset) begin
-      if (dut.wr_q && dut.fifo_full) fail("FIFO overflow, sample lost");
-      if (held && (avm_read != held_rd || avm_write != held_wr || avm_address != held_addr ||
-                   (held_wr && avm_writedata != held_data)))
-        fail("request changed during waitrequest");
+      if (valid_in && dut.u_fifo.full) fail("FIFO overflow, sample lost");
+      if (held && cur_req != held_req) fail("request changed during waitrequest");
       if (accept && (avm_address < OUT_BASE || word >= NPIX || avm_address[1:0] != 0))
         fail("access outside the output region");
       if (accept && done) after_done = after_done + 1;
@@ -158,14 +159,10 @@ module acc2d_tb;
         done     = done + 1;
         done_cyc = cyc;
       end
-      writes = writes + (accept && avm_write);
-      reads  = reads + (accept && avm_read);
-      if (dut.fifo_usedw > max_used) max_used = dut.fifo_usedw;
-      held      <= req && avm_waitrequest;
-      held_rd   <= avm_read;
-      held_wr   <= avm_write;
-      held_addr <= avm_address;
-      held_data <= avm_writedata;
+      net_wr = net_wr + (accept && avm_write) - (accept && avm_read);
+      if (dut.u_fifo.usedw > max_used) max_used = dut.u_fifo.usedw;
+      held     <= req && avm_waitrequest;
+      held_req <= cur_req;
     end
 
   task report;
@@ -176,14 +173,14 @@ module acc2d_tb;
       $display("blocks            : %0d of %0d", n_start, NBLK);
       $display("img_done pulses   : %0d (expect 1)", done);
       $display("accesses after it : %0d (expect 0)", after_done);
-      $display("writes - reads    : %0d (expect %0d, one per pixel)", writes - reads, NPIX);
+      $display("writes - reads    : %0d (expect %0d, one per pixel)", net_wr, NPIX);
       $display("protocol errors   : %0d (expect 0)", errors);
       $display("done at cycle     : %0d", done_cyc);
       $display("stall cycles      : %0d", stalls);
       $display("FIFO max          : %0d of 16384", max_used);
       $display("output            : %0sacc2d_out.hex, check it in MATLAB", DIR);
       $display("-----------------------------------------------");
-      $finish;
+      $stop;
     end
   endtask
 

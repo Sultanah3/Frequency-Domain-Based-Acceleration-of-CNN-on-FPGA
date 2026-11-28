@@ -6,6 +6,11 @@
 set_global_assignment -name FAMILY "Cyclone V"
 set_global_assignment -name DEVICE 5CSXFC6D6F31C6
 set_global_assignment -name TOP_LEVEL_ENTITY Top
+
+# M10K savings: keep shift registers in logic, and do not infer RAM for the small
+# delay lines inside the FFT core stages (they become registers instead of M10K)
+set_global_assignment -name AUTO_SHIFT_REGISTER_RECOGNITION OFF
+set_instance_assignment -name AUTO_RAM_RECOGNITION OFF -to *RADIX22FFT_SDF*
 set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
 set_global_assignment -name PROJECT_CREATION_TIME_DATE "FRI APR 18 11:09:14 2014"
 set_global_assignment -name DEVICE_FILTER_PACKAGE FBGA
@@ -518,36 +523,11 @@ set_global_assignment -name QIP_FILE soc_system/synthesis/soc_system.qip
 
 
 # OaA core, acc2d (HPS experiment)
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_binLast.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_binNZ.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_chLast.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_cmac_2d.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_col.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_crop.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_data.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_fv.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_imz.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_kA.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_kB.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_lastWr.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_nyq.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_p1.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_p2_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_p2.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_phEnd.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_rdLast.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex4Multiply_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex4Multiply_block1.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex4Multiply_block2.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex4Multiply_block3.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex4Multiply_block4.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex4Multiply.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Controller.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Detect_Rise_Positive.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_FFT_block.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_FFT.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_fft2d.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_filtLast.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_HermBuf_block.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_HermBuf.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_ifft2d.v
@@ -555,7 +535,6 @@ set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_InputSelect.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_MAC.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_oaa_core.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Positive.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_1_block.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_1_block1.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_1_block2.v
@@ -612,14 +591,46 @@ set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_7_1_block.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_7_1.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Acceleration_Cores.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex3Multiply.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex3Multiply_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex3Multiply_block1.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex3Multiply_block2.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex3Multiply_block3.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex3Multiply_block4.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_FFT1.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isColIn.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isColPass.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isData.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isEdgeCol.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isKept.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLastBin.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLastCh.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLastColOut.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLastCycle.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLastFilt.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLastRead.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLowBin.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isMidSpec.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isNyqBin.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isRowPass.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isRowPhase.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isUpToNyq.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/hdl/acc2d/acc2d.v
 set_global_assignment -name QIP_FILE ../src/hardware/generated/acc2d_fifo.qip
 set_global_assignment -name QIP_FILE ../src/hardware/generated/bias_rom.qip
 set_global_assignment -name EDA_DESIGN_INSTANCE_NAME NA -section_id acc2d_tb
 set_global_assignment -name EDA_TEST_BENCH_MODULE_NAME acc2d_tb -section_id acc2d_tb
+set_global_assignment -name VERILOG_FILE ../src/Top.v
+
+set_global_assignment -name EDA_OUTPUT_DATA_FORMAT "VERILOG HDL" -section_id eda_simulation
+set_global_assignment -name EDA_SIMULATION_TOOL "Questa Altera FPGA (Verilog)"
+set_global_assignment -name EDA_TIME_SCALE "1 ps" -section_id eda_simulation
+set_global_assignment -name EDA_TEST_BENCH_ENABLE_STATUS TEST_BENCH_MODE -section_id eda_simulation
+set_global_assignment -name EDA_NATIVELINK_SIMULATION_TEST_BENCH acc2d_tb -section_id eda_simulation
+set_global_assignment -name EDA_TEST_BENCH_NAME acc2d_tb -section_id eda_simulation
+set_global_assignment -name EDA_NETLIST_WRITER_OUTPUT_DIR ../simulation -section_id eda_simulation
 set_global_assignment -name EDA_TEST_BENCH_FILE ../src/hardware/tb/acc2d/acc2d_tb.v -section_id acc2d_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../src/hardware/generated/acc2d_fifo.v -section_id acc2d_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../src/hardware/generated/bias_rom.v -section_id acc2d_tb
 set_global_assignment -name EDA_TEST_BENCH_FILE ../src/hardware/hdl/acc2d/acc2d.v -section_id acc2d_tb
-set_global_assignment -name VERILOG_FILE ../src/Top.v
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
