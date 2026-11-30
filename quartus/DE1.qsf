@@ -1,57 +1,22 @@
 # -------------------------------------------------------------------------- #
+# Revision DE1 (DE1-SoC, 5CSEMA5F31C6): compile check of the OaA-FFT core only.
 #
-# Copyright (C) 2023  Intel Corporation. All rights reserved.
-# Your use of Intel Corporation's design tools, logic functions 
-# and other software and tools, and any partner logic 
-# functions, and any output files from any of the foregoing 
-# (including device programming or simulation files), and any 
-# associated documentation or information are expressly subject 
-# to the terms and conditions of the Intel Program License 
-# Subscription Agreement, the Intel Quartus Prime License Agreement,
-# the Intel FPGA IP License Agreement, or other applicable license
-# agreement, including, without limitation, that your use is for
-# the sole purpose of programming logic devices manufactured by
-# Intel and sold by Intel or its authorized distributors.  Please
-# refer to the applicable agreement for further details, at
-# https://fpgasoftware.intel.com/eula.
-#
+# The full system (HPS, soc_system, acc2d, SDRAM) runs on revision DE10 only:
+# soc_system.qsys and src/Top.v are built for the DE10-Standard, and the full
+# design needs 420 M10K while this device has 397.
+# Here the top is the generated core (same entity that Top.v instantiates).
+# Every port except clk is a virtual pin, so the Fitter keeps the logic and
+# reports the real resources, with no pin assignments.
 # -------------------------------------------------------------------------- #
-#
-# Quartus Prime
-# Version 22.1std.2 Build 922 07/20/2023 SC Lite Edition
-# Date created = 21:33:23  September 16, 2026
-#
-# -------------------------------------------------------------------------- #
-#
-# Notes:
-#
-# 1) The default values for assignments are stored in the file:
-#		OaA-FFT-Convolution-Accelerator_assignment_defaults.qdf
-#    If this file doesn't exist, see file:
-#		assignment_defaults.qdf
-#
-# 2) Intel recommends that you do not modify this file. This
-#    file is updated automatically by the Quartus Prime software
-#    and any changes you make may be lost or overwritten.
-#
-# -------------------------------------------------------------------------- #
-
 
 set_global_assignment -name FAMILY "Cyclone V"
 set_global_assignment -name DEVICE 5CSEMA5F31C6
-set_global_assignment -name TOP_LEVEL_ENTITY Top
+set_global_assignment -name BOARD "DE1-SoC Board"
+set_global_assignment -name TOP_LEVEL_ENTITY Accelerat_ip_src_Acceleration_Cores
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION 22.1STD.2
 set_global_assignment -name PROJECT_CREATION_TIME_DATE "21:33:23  SEPTEMBER 16, 2026"
-set_global_assignment -name LAST_QUARTUS_VERSION "22.1std.2 Lite Edition"
+set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
-set_global_assignment -name BOARD "DE1-SoC Board"
-set_global_assignment -name EDA_SIMULATION_TOOL "Questa Intel FPGA (Verilog)"
-set_global_assignment -name EDA_TIME_SCALE "1 ps" -section_id eda_simulation
-set_global_assignment -name EDA_OUTPUT_DATA_FORMAT "VERILOG HDL" -section_id eda_simulation
-set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_timing
-set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_symbol
-set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_signal_integrity
-set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_boundary_scan
 set_global_assignment -name MIN_CORE_JUNCTION_TEMP 0
 set_global_assignment -name MAX_CORE_JUNCTION_TEMP 85
 set_global_assignment -name POWER_PRESET_COOLING_SOLUTION "23 MM HEAT SINK WITH 200 LFPM AIRFLOW"
@@ -59,112 +24,134 @@ set_global_assignment -name POWER_BOARD_THERMAL_MODEL "NONE (CONSERVATIVE)"
 set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
 set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
 set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+
+# Same M10K settings as DE10, so the core resources compare directly
+set_global_assignment -name AUTO_SHIFT_REGISTER_RECOGNITION OFF
+set_instance_assignment -name AUTO_RAM_RECOGNITION OFF -to *RADIX22FFT_SDF*
+
+set_global_assignment -name SDC_FILE DE1.sdc
+
+# Virtual pins: all core ports except clk
+set_instance_assignment -name VIRTUAL_PIN ON -to reset
+set_instance_assignment -name VIRTUAL_PIN ON -to clk_enable
+set_instance_assignment -name VIRTUAL_PIN ON -to pixIn
+set_instance_assignment -name VIRTUAL_PIN ON -to pixIn[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to kernInCH1Re
+set_instance_assignment -name VIRTUAL_PIN ON -to kernInCH1Re[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to kernInCH1Img
+set_instance_assignment -name VIRTUAL_PIN ON -to kernInCH1Img[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to kernInCH2Re
+set_instance_assignment -name VIRTUAL_PIN ON -to kernInCH2Re[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to kernInCH2Img
+set_instance_assignment -name VIRTUAL_PIN ON -to kernInCH2Img[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to kernInCH3Re
+set_instance_assignment -name VIRTUAL_PIN ON -to kernInCH3Re[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to kernInCH3Img
+set_instance_assignment -name VIRTUAL_PIN ON -to kernInCH3Img[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to readyIn
+set_instance_assignment -name VIRTUAL_PIN ON -to start
+set_instance_assignment -name VIRTUAL_PIN ON -to ce_out
+set_instance_assignment -name VIRTUAL_PIN ON -to validOut
+set_instance_assignment -name VIRTUAL_PIN ON -to dataOut
+set_instance_assignment -name VIRTUAL_PIN ON -to dataOut[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to readEnable
+set_instance_assignment -name VIRTUAL_PIN ON -to kernAddr
+set_instance_assignment -name VIRTUAL_PIN ON -to kernAddr[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to cmacBusy
+set_instance_assignment -name VIRTUAL_PIN ON -to fftBusy
+
+# Generated core (src/hardware/generated/acceleration_core)
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_cmac_2d.v
-set_global_assignment -name QIP_FILE ../src/hardware/generated/kern_ch3_re.qip
-set_global_assignment -name QIP_FILE ../src/hardware/generated/kern_ch3_im.qip
-set_global_assignment -name QIP_FILE ../src/hardware/generated/kern_ch2_re.qip
-set_global_assignment -name QIP_FILE ../src/hardware/generated/kern_ch2_im.qip
-set_global_assignment -name QIP_FILE ../src/hardware/generated/kern_ch1_re.qip
-set_global_assignment -name QIP_FILE ../src/hardware/generated/kern_ch1_im.qip
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_7_1_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_7_1.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_5_1_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_5_1.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_3_1_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_3_1.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Store.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SimpleDualPortRAM_generic_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SimpleDualPortRAM_generic.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator7_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator7.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator6_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator6.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator5_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator5.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator4_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator4.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator3_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator3.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator2_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator2.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator1_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator1.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Schedule_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Schedule.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF2_6_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF2_6.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF2_4_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF2_4.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF2_2_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF2_2.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_7_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_7.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_5_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_5.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_3_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_3.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_1_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_1.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_6_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_6.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_5_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_5.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_4_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_4.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_3_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_3.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_2_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_2.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_1_block2.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_1_block1.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_1_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_1.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX2FFT_bitNatural_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX2FFT_bitNatural.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Positive.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_oaa_core.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_MAC.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_InputSelect_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_InputSelect.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_ifft2d.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_fv.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Controller.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_FFT.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_fft2d.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_HermBuf_block.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_HermBuf.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_filtLast.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_fft2d.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_FFT_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_FFT.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Detect_Rise_Positive.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Controller.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex4Multiply_block4.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex4Multiply_block3.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex4Multiply_block2.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex4Multiply_block1.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex4Multiply_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex4Multiply.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_rdLast.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_phEnd.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_p2_block.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_p2.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_p1.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_nyq.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_lastWr.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_kB.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_kA.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_imz.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_fv.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_data.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_crop.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Cmp_col.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_chLast.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_binNZ.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_binLast.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_ifft2d.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_InputSelect_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_InputSelect.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_MAC.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_oaa_core.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_1_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_1_block1.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_1_block2.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_1.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_2_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_2.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_3_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_3.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_4_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_4.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_5_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_5.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_6_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_CTRL1_6.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_1_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_1.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_3_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_3.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_5_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_5.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_7_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF1_7.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF2_2_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF2_2.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF2_4_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF2_4.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF2_6_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX22FFT_SDF2_6.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX2FFT_bitNatural_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_RADIX2FFT_bitNatural.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Schedule_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Schedule.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator1_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator1.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator2_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator2.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator3_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator3.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator4_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator4.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator5_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator5.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator6_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator6.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator7_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SDFCommutator7.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SimpleDualPortRAM_generic_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_SimpleDualPortRAM_generic.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Store.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_3_1_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_3_1.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_5_1_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_5_1.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_7_1_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_TWDLROM_7_1.v
 set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Acceleration_Cores.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_reset_sync.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_dut.v
-set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip.v
-set_global_assignment -name QIP_FILE ../src/hardware/generated/fujian_mountain_256.qip
-set_global_assignment -name QIP_FILE ../src/hardware/generated/bias_rom.qip
-set_global_assignment -name QIP_FILE ../src/hardware/generated/acc2d_fifo.qip
-set_global_assignment -name VERILOG_FILE ../src/hardware/hdl/KernelReservoir.v
-set_global_assignment -name VERILOG_FILE ../src/Top.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex3Multiply.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex3Multiply_block.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex3Multiply_block1.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex3Multiply_block2.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex3Multiply_block3.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_Complex3Multiply_block4.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_FFT1.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isColIn.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isColPass.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isData.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isEdgeCol.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isKept.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLastBin.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLastCh.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLastColOut.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLastCycle.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLastFilt.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLastRead.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isLowBin.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isMidSpec.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isNyqBin.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isRowPass.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isRowPhase.v
+set_global_assignment -name VERILOG_FILE ../src/hardware/generated/acceleration_core/Accelerat_ip_src_isUpToNyq.v
+
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
